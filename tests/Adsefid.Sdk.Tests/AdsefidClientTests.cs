@@ -12,6 +12,8 @@ public sealed class AdsefidClientTests
     [InlineData(null, "'ApiKey'")]
     [InlineData("", "'ApiKey'")]
     [InlineData("   ", "'ApiKey'")]
+    [InlineData("key\r\nX-Evil: 1", "'ApiKey'")]
+    [InlineData("key\n", "'ApiKey'")]
     public void ABlankApiKeyIsRejected(string? apiKey, string expectedField)
     {
         var exception = Assert.Throws<AdsefidValidationException>(

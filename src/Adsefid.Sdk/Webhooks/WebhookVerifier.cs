@@ -18,7 +18,7 @@ public static class WebhookVerifier
     /// Verifies the signature and timestamp of a webhook request and parses its payload. The
     /// signature is HMAC-SHA256 over <c>"{timestamp}.{rawBody}"</c> using <paramref name="secret"/>,
     /// Base64-encoded directly (no hex intermediate step), and compared with
-    /// <see cref="System.Security.Cryptography.CryptographicOperations.FixedTimeEquals"/> for
+    /// <see cref="System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(ReadOnlySpan{byte}, ReadOnlySpan{byte})"/> for
     /// constant-time comparison.
     /// </summary>
     /// <param name="rawBody">The exact, unmodified request body bytes as received. Re-serializing or reformatting the body before calling this method breaks signature verification.</param>

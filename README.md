@@ -7,7 +7,7 @@ A .NET client for the [adsefid.com](https://adsefid.com) SMS Web Service API. It
 Messenger messages (single, bulk, P2P and template), checks delivery status, cancels unsent
 messages, reads inbound SMS, looks up account data, and verifies signed webhooks.
 
-The core package targets `net8.0`, has no dependencies beyond the BCL, and uses a source-generated
+The core package targets `net8.0`, `net10.0` and `net11.0`, has no dependencies beyond the BCL, and uses a source-generated
 `System.Text.Json` context, so it works with trimming and Native AOT. It is verified against API
 documentation **v1.15.0**. Sibling SDKs exist for Go, JavaScript, PHP and Python with the same
 shape.
