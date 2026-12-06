@@ -181,24 +181,10 @@ public sealed class MessengerResource
         IReadOnlyCollection<string>? localIds = null,
         CancellationToken cancellationToken = default)
     {
-        Validation.RequireAtLeastOne(
-            messageIds is { Count: > 0 },
-            localIds is { Count: > 0 },
-            "At least one of 'messageIds' or 'localIds' is required.");
-        Validation.RequireCombinedCountAtMost(
-            messageIds?.Distinct().Count() ?? 0,
-            localIds?.Distinct(StringComparer.Ordinal).Count() ?? 0,
-            Limits.CombinedStatusIdsMax,
-            "The combined count of 'messageIds' and 'localIds' must not exceed 2000.");
-
         return await _executor.SendJsonAsync(
-            new HttpMethod("QUERY"),
+            RequestExecutor.Query,
             "/v1/messenger/status",
-            new StatusRequest
-            {
-                MessageIds = messageIds is { Count: > 0 } ? messageIds.Distinct().ToArray() : null,
-                LocalIds = localIds is { Count: > 0 } ? localIds.Distinct(StringComparer.Ordinal).ToArray() : null,
-            },
+            StatusRequest.Create(messageIds, localIds),
             AdsefidJsonContext.Default.StatusRequest,
             AdsefidJsonContext.Default.ResponseEnvelopeGetMessengerStatusResponse,
             cancellationToken).ConfigureAwait(false);

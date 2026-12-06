@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
     <RootNamespace>Adsefid.Sdk.Tests</RootNamespace>
     <AssemblyName>Adsefid.Sdk.Tests</AssemblyName>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- The library targets net8.0; roll forward so the suite also runs on a
+    <!-- The net8.0 leg rolls forward so the suite also runs on a
          machine that only has a newer runtime installed. -->
     <RollForward>LatestMajor</RollForward>
   </PropertyGroup>

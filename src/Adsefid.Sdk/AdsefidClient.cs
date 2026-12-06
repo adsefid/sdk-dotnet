@@ -21,7 +21,7 @@ public sealed class AdsefidClient
 
     /// <summary>Creates a client from the given <paramref name="options"/>.</summary>
     /// <exception cref="AdsefidValidationException">
-    /// <see cref="AdsefidClientOptions.ApiKey"/> is blank, or
+    /// <see cref="AdsefidClientOptions.ApiKey"/> is blank, contains a line break, or
     /// <see cref="AdsefidClientOptions.BaseUrl"/> is not an absolute HTTP(S) URL, or
     /// <see cref="AdsefidClientOptions.UserAgent"/> is blank or contains a line break.
     /// </exception>
@@ -32,6 +32,11 @@ public sealed class AdsefidClient
         if (string.IsNullOrWhiteSpace(options.ApiKey))
         {
             throw new AdsefidValidationException("'ApiKey' is required.");
+        }
+
+        if (options.ApiKey.Contains('\r') || options.ApiKey.Contains('\n'))
+        {
+            throw new AdsefidValidationException("'ApiKey' must contain no line breaks.");
         }
 
         if (!Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out var baseUri)

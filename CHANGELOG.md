@@ -10,6 +10,8 @@
 - `EnablePackageValidation` is on for both packages.
 
 ### Fixed
+- An `ApiKey` containing a line break throws `AdsefidValidationException` at construction instead of a
+  `FormatException` on the first request.
 - `AdsefidClient` keeps a path in `BaseUrl` (for example `https://host/webservice/api`); it was
   dropped before, so every call returned 404.
 - Status lookups send ids joined by literal commas, and a GET whose path and query pass 8,000
@@ -20,6 +22,7 @@
   `AdsefidValidationException` instead of `FormatException`.
 
 ### Added
+- Both packages now target `net8.0`, `net10.0` and `net11.0`; examples run on `net10.0`.
 - `MessengerResource.MaxFileBytes`; seekable uploads above 15 MiB are rejected before sending.
 - Request and response bodies are handled as UTF-8 bytes; webhook verification does not allocate.
 - The shared default `HttpClient` recycles pooled connections every two minutes.

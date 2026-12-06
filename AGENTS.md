@@ -50,7 +50,7 @@ an ambiguous doc reading:
 
 | Folder | Responsibility |
 |---|---|
-| `Http/` | Transport (`RequestExecutor`), envelope parsing, error-to-exception mapping, multipart upload, CSV/query helpers, client-side validation helpers |
+| `Http/` | Transport (`RequestExecutor`), envelope parsing, error-to-exception mapping, multipart upload, client-side validation helpers |
 | `src/Adsefid.Sdk.DependencyInjection/` | Optional `IServiceCollection.AddAdsefid` typed-client registration |
 | `Json/` | The single source-generated `AdsefidJsonContext` (`JsonSerializerContext`) plus the handful of custom `JsonConverter<T>` types it references (`TemplateState`, `TemplateParameterType`, `TemplateParameterValue`) |
 | `Exceptions/` | The typed exception hierarchy every failure surfaces through |
@@ -78,7 +78,7 @@ an ambiguous doc reading:
   errors for unnamed values.
 - **Every change ships with tests.** `tests/Adsefid.Sdk.Tests` is xUnit (`make test`). Transport
   behaviour is driven through the public `AdsefidClient` with a fake `HttpMessageHandler` supplied
-  via `AdsefidClientOptions.HttpClient`; the internal pure helpers (`Validation`, `CsvHelper`,
+  via `AdsefidClientOptions.HttpClient`; the internal pure helpers (`Validation`,
   `Limits`) are reached through the `InternalsVisibleTo` in `Directory.Build.props`. Do not test
   `RequestExecutor` or the internal resource constructors directly — go through the public surface,
   which is what a consumer sees.
@@ -128,6 +128,9 @@ an ambiguous doc reading:
 - No retry logic anywhere in this SDK, by design.
 
 ## Build
+
+Both packages multi-target `net8.0;net10.0;net11.0` and need the .NET 11 SDK to build; keep public API identical across them
+(`EnablePackageValidation` enforces it).
 
 ```bash
 dotnet build

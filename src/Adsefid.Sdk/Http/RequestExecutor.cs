@@ -10,6 +10,11 @@ namespace Adsefid.Sdk.Http;
 
 internal sealed class RequestExecutor(HttpClient httpClient, Uri baseUri, string apiKey, string userAgent)
 {
+    internal static readonly HttpMethod Query = new("QUERY");
+
+    private readonly string _basePath = baseUri.AbsolutePath.TrimEnd('/');
+    private readonly string _baseUrl = baseUri.GetLeftPart(UriPartial.Authority) + baseUri.AbsolutePath.TrimEnd('/');
+
     private const WebServiceResponseCode UnknownResponseCode = (WebServiceResponseCode)(-1);
 
     public Task<TData> GetAsync<TData>(
@@ -46,15 +51,14 @@ internal sealed class RequestExecutor(HttpClient httpClient, Uri baseUri, string
         JsonTypeInfo<ResponseEnvelope<TData>> responseTypeInfo,
         CancellationToken cancellationToken)
     {
-        var basePath = baseUri.AbsolutePath.TrimEnd('/');
-        if (method == HttpMethod.Get && basePath.Length + requestUri.Length > Limits.RequestTargetMaxLength)
+        if (method == HttpMethod.Get && _basePath.Length + requestUri.Length > Limits.RequestTargetMaxLength)
         {
             throw new AdsefidValidationException(
-                $"The request URL is {basePath.Length + requestUri.Length} characters long, over the {Limits.RequestTargetMaxLength} the service accepts; send fewer ids per call.");
+                $"The request URL is {_basePath.Length + requestUri.Length} characters long, over the {Limits.RequestTargetMaxLength} the service accepts; send fewer ids per call.");
         }
 
         // Concatenate rather than resolve: a rooted relative URI would discard the base path.
-        using var request = new HttpRequestMessage(method, new Uri(baseUri.GetLeftPart(UriPartial.Authority) + basePath + requestUri));
+        using var request = new HttpRequestMessage(method, new Uri(_baseUrl + requestUri));
         request.Headers.Add("X-API-KEY", apiKey);
         request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
         request.Headers.Accept.ParseAdd("application/json");
