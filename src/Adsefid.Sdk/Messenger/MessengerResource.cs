@@ -101,7 +101,8 @@ public sealed class MessengerResource
     /// <param name="contentType">The MIME type of the file (e.g. <c>"application/pdf"</c>).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <exception cref="AdsefidValidationException">
-    /// <paramref name="fileName"/> or <paramref name="contentType"/> is empty, <paramref name="contentType"/>
+    /// <paramref name="fileName"/> or <paramref name="contentType"/> is empty, <paramref name="fileName"/>
+    /// contains a carriage return, line feed or NUL character, <paramref name="contentType"/>
     /// is not a valid media type, or a seekable <paramref name="fileStream"/> holds more than
     /// <see cref="MaxFileBytes"/> bytes from its current position. The size of a non-seekable stream
     /// cannot be known up front; the service rejects an oversized upload with

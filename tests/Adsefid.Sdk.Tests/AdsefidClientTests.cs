@@ -27,6 +27,9 @@ public sealed class AdsefidClientTests
     [InlineData("not-a-url")]
     [InlineData("ftp://api.test")]
     [InlineData("/relative")]
+    [InlineData("https://api.test/api?x=1")]
+    [InlineData("https://api.test/api#f")]
+    [InlineData("https://api.test/api?x=1#f")]
     public void ABaseUrlThatIsNotAbsoluteHttpIsRejected(string baseUrl)
     {
         Assert.Throws<AdsefidValidationException>(
@@ -121,6 +124,32 @@ public sealed class AdsefidClientTests
         await client.User.GetLinesAsync();
 
         Assert.Equal("/webservice/api/v1/user/lines", handler.Only.Uri.AbsolutePath);
+    }
+
+    [Theory]
+    [InlineData(8000, true)]
+    [InlineData(8001, false)]
+    public async Task AGetTargetIsCappedAtTheGatewayLimit(int targetLength, bool accepted)
+    {
+        const string route = "/v1/user/lines";
+        var basePath = "/" + new string('a', targetLength - route.Length - 1);
+        var handler = FakeHttpMessageHandler.Json("""{"status":"success","data":[]}""");
+        var client = new AdsefidClient(new AdsefidClientOptions
+        {
+            ApiKey = "k",
+            BaseUrl = "https://api.test" + basePath,
+            HttpClient = new HttpClient(handler),
+        });
+
+        if (accepted)
+        {
+            await client.User.GetLinesAsync();
+            Assert.Equal(basePath + route, handler.Only.Uri.AbsolutePath);
+            return;
+        }
+
+        await Assert.ThrowsAsync<AdsefidValidationException>(() => client.User.GetLinesAsync());
+        Assert.Empty(handler.Requests);
     }
 
     [Theory]

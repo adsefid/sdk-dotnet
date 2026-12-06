@@ -147,6 +147,32 @@ public sealed class ErrorMappingTests
         await Assert.ThrowsAnyAsync<AdsefidException>(() => client.User.GetInfoAsync());
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.BadRequest, false, -1, "UNKNOWN_ERROR")]
+    [InlineData(HttpStatusCode.TooManyRequests, true, 2036, "RATE_LIMITED")]
+    public async Task AnErrorEnvelopeWithoutANameIsNotAnErrorEnvelope(
+        HttpStatusCode status,
+        bool rateLimited,
+        int code,
+        string name)
+    {
+        var (client, _) = TestClient.RespondingWith("""{"status":"error","error":{"code":2024,"name":null}}""", status);
+
+        var exception = await Assert.ThrowsAnyAsync<AdsefidApiException>(() => client.User.GetInfoAsync());
+
+        Assert.Equal(code, (int)exception.Code);
+        Assert.Equal(name, exception.Name);
+        Assert.Equal(rateLimited, exception is AdsefidRateLimitException);
+    }
+
+    [Fact]
+    public async Task ASuccessStatusCarryingANamelessErrorIsATransportException()
+    {
+        var (client, _) = TestClient.RespondingWith("""{"status":"error","error":{"code":2024,"name":null}}""");
+
+        await Assert.ThrowsAsync<AdsefidTransportException>(() => client.User.GetInfoAsync());
+    }
+
     [Fact]
     public async Task ANetworkFailureBecomesATransportException()
     {

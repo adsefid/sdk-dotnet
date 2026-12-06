@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using Adsefid.Sdk.Exceptions;
+using Adsefid.Sdk.Http;
 using Adsefid.Sdk.Json;
 
 namespace Adsefid.Sdk.Webhooks;
@@ -131,6 +132,11 @@ public static class WebhookVerifier
             throw new AdsefidWebhookVerificationException("The webhook payload could not be parsed as JSON.");
         }
 
+        if (envelope.Version is null)
+        {
+            throw new AdsefidWebhookVerificationException("The webhook payload is missing required field 'version'.");
+        }
+
         return envelope.Type switch
         {
             WebhookEventTypes.Receive => new ReceiveWebhookEvent
@@ -199,14 +205,27 @@ public static class WebhookVerifier
 
     private static List<T> DeserializeData<T>(JsonElement data, JsonTypeInfo<List<T>> typeInfo)
     {
+        List<T>? items;
         try
         {
-            return data.Deserialize(typeInfo) ?? [];
+            items = data.Deserialize(typeInfo);
         }
         catch (JsonException)
         {
             throw new AdsefidWebhookVerificationException("The webhook payload 'data' field could not be parsed.");
         }
+
+        if (items is null)
+        {
+            throw new AdsefidWebhookVerificationException("The webhook payload is missing required field 'data'.");
+        }
+
+        if (ResponseGuard.FindMissing(items) is { } missing)
+        {
+            throw new AdsefidWebhookVerificationException($"The webhook payload is missing required field '{missing}'.");
+        }
+
+        return items;
     }
 
     private static bool SignatureMatches(

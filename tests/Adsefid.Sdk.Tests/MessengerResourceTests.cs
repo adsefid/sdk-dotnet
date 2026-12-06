@@ -179,6 +179,25 @@ public sealed class MessengerResourceTests
     }
 
     [Theory]
+    [InlineData("a\r.png", "image/png")]
+    [InlineData("a\n.png", "image/png")]
+    [InlineData("a\0.png", "image/png")]
+    [InlineData("a.png", "image/png\r\nX-Evil: 1")]
+    [InlineData("a.png", "image/png\n")]
+    [InlineData("a.png", "image/png\0")]
+    public async Task UploadFileRejectsLineBreaksAndNulInHeaderValues(string fileName, string contentType)
+    {
+        var (client, handler) = TestClient.RespondingWithFixture("envelopes/messenger.upload_file.success.json");
+        using var stream = new MemoryStream([1, 2, 3]);
+
+        await Assert.ThrowsAsync<AdsefidValidationException>(() => client.Messenger.UploadFileAsync(stream, fileName, contentType));
+
+        Assert.Empty(handler.Requests);
+        Assert.True(stream.CanRead);
+        Assert.Equal(0, stream.Position);
+    }
+
+    [Theory]
     [InlineData(MessengerResource.MaxFileBytes, true)]
     [InlineData(MessengerResource.MaxFileBytes + 1, false)]
     public async Task UploadFileEnforcesTheFileSizeLimit(long length, bool accepted)

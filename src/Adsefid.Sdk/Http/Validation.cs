@@ -5,13 +5,14 @@ namespace Adsefid.Sdk.Http;
 
 internal static partial class Validation
 {
-    [GeneratedRegex(@"^[A-Za-z0-9]([A-Za-z0-9\-_.:]{0,34}[A-Za-z0-9])?$")]
+    [GeneratedRegex(@"^[A-Za-z0-9]([A-Za-z0-9\-_.:]{0,34}[A-Za-z0-9])?\z")]
     internal static partial Regex LocalIdPattern();
 
     /// <summary>
     /// Validates an optional local id. The service normalizes a blank value to
     /// "not supplied" before validating, so <see langword="null"/>, empty and
-    /// whitespace-only are all accepted and simply omitted from the request.
+    /// whitespace-only are all accepted. A <see langword="null"/> is omitted from the request;
+    /// an empty or whitespace-only value is sent unchanged.
     /// </summary>
     public static void ValidateLocalId(string? localId, string fieldName)
     {
