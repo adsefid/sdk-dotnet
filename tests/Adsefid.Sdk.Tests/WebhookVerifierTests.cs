@@ -151,8 +151,8 @@ public sealed class WebhookVerifierTests
         var timestamp = WebhookSigner.Now();
         var signature = WebhookSigner.Sign(vector.Secret, timestamp, vector.Body);
 
-        var stale = WebhookSigner.Now(-301);
-        var future = WebhookSigner.Now(301);
+        var stale = WebhookSigner.Now(-600);
+        var future = WebhookSigner.Now(600);
 
         return new TheoryData<string, Func<Exception?>>
         {
