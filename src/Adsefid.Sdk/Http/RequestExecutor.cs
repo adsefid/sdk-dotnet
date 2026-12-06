@@ -146,6 +146,11 @@ internal sealed class RequestExecutor(HttpClient httpClient, Uri baseUri, string
             throw new AdsefidTransportException("The adsefid.com API returned an unexpected response shape.");
         }
 
+        if (ResponseGuard.FindMissing(envelope.Data) is { } missing)
+        {
+            throw new AdsefidTransportException($"The adsefid.com API response is missing required field '{missing}'.");
+        }
+
         return envelope.Data;
     }
 
@@ -154,7 +159,7 @@ internal sealed class RequestExecutor(HttpClient httpClient, Uri baseUri, string
         try
         {
             var envelope = JsonSerializer.Deserialize(responseBody, AdsefidJsonContext.Default.ErrorEnvelope);
-            return envelope?.Status == "error" ? envelope.Error : null;
+            return envelope?.Status == "error" && envelope.Error?.Name is not null ? envelope.Error : null;
         }
         catch (JsonException)
         {

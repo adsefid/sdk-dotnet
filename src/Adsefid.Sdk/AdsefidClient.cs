@@ -22,7 +22,8 @@ public sealed class AdsefidClient
     /// <summary>Creates a client from the given <paramref name="options"/>.</summary>
     /// <exception cref="AdsefidValidationException">
     /// <see cref="AdsefidClientOptions.ApiKey"/> is blank, contains a line break, or
-    /// <see cref="AdsefidClientOptions.BaseUrl"/> is not an absolute HTTP(S) URL, or
+    /// <see cref="AdsefidClientOptions.BaseUrl"/> is not an absolute HTTP(S) URL or contains a query
+    /// string or fragment, or
     /// <see cref="AdsefidClientOptions.UserAgent"/> is blank or contains a line break.
     /// </exception>
     public AdsefidClient(AdsefidClientOptions options)
@@ -43,6 +44,11 @@ public sealed class AdsefidClient
             || (baseUri.Scheme != Uri.UriSchemeHttp && baseUri.Scheme != Uri.UriSchemeHttps))
         {
             throw new AdsefidValidationException("'BaseUrl' must be an absolute HTTP or HTTPS URL.");
+        }
+
+        if (options.BaseUrl.Contains('?') || options.BaseUrl.Contains('#'))
+        {
+            throw new AdsefidValidationException("'BaseUrl' must not contain a query string or fragment.");
         }
 
         if (string.IsNullOrWhiteSpace(options.UserAgent)

@@ -44,6 +44,15 @@ public sealed class ValidationTests
         }
     }
 
+    [Theory]
+    [InlineData("order1\n")]
+    [InlineData("order1\r\n")]
+    [InlineData("\norder1")]
+    public void ALocalIdWithALineBreakIsRejected(string value)
+    {
+        Assert.Throws<AdsefidValidationException>(() => Validation.ValidateLocalId(value, "local_id"));
+    }
+
     [Fact]
     public void ANullLocalIdIsNotSupplied()
     {
