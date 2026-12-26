@@ -8,6 +8,7 @@ public sealed class WebServiceCodeTests
     [Theory]
     [InlineData(1000, WebServiceMessageStatus.Scheduled, null)]
     [InlineData(1002, WebServiceMessageStatus.Delivered, null)]
+    [InlineData(1017, WebServiceMessageStatus.ProcessingFailed, null)]
     [InlineData(2025, null, WebServiceResponseCode.ReceptorBlacklisted)]
     [InlineData(2046, null, WebServiceResponseCode.InvalidMessageIds)]
     [InlineData(2047, null, WebServiceResponseCode.FileTooLarge)]
