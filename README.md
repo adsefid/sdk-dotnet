@@ -9,7 +9,7 @@ messages, reads inbound SMS, looks up account data, and verifies signed webhooks
 
 The core package targets `net8.0`, `net10.0` and `net11.0`, has no dependencies beyond the BCL, and uses a source-generated
 `System.Text.Json` context, so it works with trimming and Native AOT. It is verified against API
-documentation **v1.15.0**. Sibling SDKs exist for Go, JavaScript, PHP and Python with the same
+documentation **v1.16.0**. Sibling SDKs exist for Go, JavaScript, PHP and Python with the same
 shape.
 
 ## Install
@@ -100,6 +100,12 @@ Cancel accepts messages that are awaiting approval, queued or scheduled, with no
 most 2,000 distinct IDs across both lists. Status lookups use `QUERY` with JSON arrays, supporting up to 2,000 distinct IDs in one request.
 Unmatched cancellation IDs appear in `failed_to_cancel` with error codes 2046 or 2029; a missing
 local ID match has a null message ID. Check each item's status or error code.
+
+`PROCESSING_FAILED` (1017) means an accepted SMS or Messenger message failed before dispatch.
+The service refunds the charge. For 48 hours, status lookups return null `send_time` and
+`delivery_time`. Status webhooks report 1017 in `status_delivery` and the failure time in
+`delivery_time`. You can retry with the same `local_id` on that channel. Afterward, use the
+original `message_id` to look up the failed attempt.
 
 ## Bulk and P2P: partial success is not an error
 

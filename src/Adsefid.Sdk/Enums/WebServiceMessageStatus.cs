@@ -24,5 +24,6 @@ public enum WebServiceMessageStatus
     InvalidReceiver = 1014,
     Undeliverable = 1015,
     SenderLimitReached = 1016,
+    ProcessingFailed = 1017,
     Unknown = 1999,
 }
